@@ -1,102 +1,97 @@
 #!/usr/bin/env python3
-"""
-Check Loop 2: Transformer implementation
-"""
+"""检查 Loop 2 的 Transformer 结构是否能完成前向传播。"""
 
-import sys
 import os
+import sys
+
 import torch
+
 sys.path.append(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
+
 def test_transformer():
-    print("🔍 Checking Mini Transformer implementation...\n")
-    
-    # Test 1: Import
+    print("馃攳 Checking Mini Transformer implementation...\n")
+
+    # 测试 1：导入类名和文件名是否正确。
     try:
         from transformer import MiniTransformer
-        print("✅ Found MiniTransformer class")
+        print("鉁?Found MiniTransformer class")
     except ImportError:
-        print("❌ Cannot import MiniTransformer")
+        print("鉂?Cannot import MiniTransformer")
         print("Hint: Make sure you have transformer.py file")
         return False
-    
-    # Test 2: Create model
+
+    # 测试 2：模型能否被实例化。
     try:
         model = MiniTransformer(
             vocab_size=100,
             d_model=64,
             n_heads=4,
-            n_layers=2
+            n_layers=2,
         )
-        print("✅ Model created successfully")
-        
-        # Count parameters
+        print("鉁?Model created successfully")
+
         total_params = sum(p.numel() for p in model.parameters())
         print(f"   Total parameters: {total_params:,}")
     except Exception as e:
-        print(f"❌ Model creation failed: {e}")
+        print(f"鉂?Model creation failed: {e}")
         return False
-    
-    # Test 3: Forward propagation
-    print("\n🔍 Testing forward propagation...")
+
+    print("\n馃攳 Testing forward propagation...")
     batch_size = 2
     seq_len = 10
-    
+
     try:
         input_ids = torch.randint(0, 100, (batch_size, seq_len))
         print(f"Input shape: {input_ids.shape}")
-        
+
         with torch.no_grad():
             output = model(input_ids)
-        
-        print(f"✅ Forward propagation successful")
+
+        print("鉁?Forward propagation successful")
         print(f"Output shape: {output.shape}")
-        
-        # Check shape
+
         expected_shape = (batch_size, seq_len, 100)
         if output.shape == expected_shape:
-            print(f"✅ Output shape correct: {output.shape}")
+            print(f"鉁?Output shape correct: {output.shape}")
         else:
-            print(f"❌ Shape wrong. Expected: {expected_shape}, Actual: {output.shape}")
+            print(f"鉂?Shape wrong. Expected: {expected_shape}, Actual: {output.shape}")
             return False
-            
+
     except Exception as e:
-        print(f"❌ Forward propagation failed: {e}")
+        print(f"鉂?Forward propagation failed: {e}")
         print("Hint: Check your forward method implementation")
         return False
-    
-    # Test 4: Check if output is reasonable
-    print("\n🔍 Checking output reasonableness...")
-    
-    # Check for NaN
+
+    print("\n馃攳 Checking output reasonableness...")
+
+    # 输出不应该出现数值炸掉的情况。
     if torch.isnan(output).any():
-        print("❌ Output contains NaN!")
+        print("鉂?Output contains NaN!")
         return False
-    else:
-        print("✅ Output has no NaN")
-    
-    # Check for Inf
+    print("鉁?Output has no NaN")
+
     if torch.isinf(output).any():
-        print("❌ Output contains Inf!")
+        print("鉂?Output contains Inf!")
         return False
-    else:
-        print("✅ Output has no Inf")
-    
-    # Test 5: Different input lengths
-    print("\n🔍 Testing different sequence lengths...")
+    print("鉁?Output has no Inf")
+
+    # 再试几种不同序列长度，确认位置编码和 shape 处理没有写死。
+    print("\n馃攳 Testing different sequence lengths...")
     for test_len in [1, 5, 20]:
         try:
             test_input = torch.randint(0, 100, (1, test_len))
             with torch.no_grad():
-                test_output = model(test_input)
-            print(f"✅ Sequence length {test_len}: OK")
+                model(test_input)
+            print(f"鉁?Sequence length {test_len}: OK")
         except Exception as e:
-            print(f"❌ Sequence length {test_len} failed: {e}")
-    
-    print("\n" + "="*50)
-    print("🎉 Loop 2 Complete! Transformer basic structure correct!")
+            print(f"鉂?Sequence length {test_len} failed: {e}")
+
+    print("\n" + "=" * 50)
+    print("馃帀 Loop 2 Complete! Transformer basic structure correct!")
     print("\nNext: Enter Loop 3 - Training")
     return True
+
 
 if __name__ == "__main__":
     success = test_transformer()
